@@ -1,0 +1,3 @@
+Program started
+Loaded data from ris
+Batch search: nothing found
