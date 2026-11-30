@@ -115,7 +115,7 @@ void batchEditPipes(std::map<int, Pipe>& pipes) {
     std::cout << "Processed: " << count << " pipes.\n";
 }
 
-// ==================== ПАКЕТНОЕ РЕДАКТИРОВАНИЕ КС ====================
+
 void batchEditStations(std::map<int, KS>& stations) {
     if (stations.empty()) {
         std::cout << "No stations to edit.\n";
@@ -180,7 +180,7 @@ void batchEditStations(std::map<int, KS>& stations) {
     std::cout << "Processed: " << count << " stations.\n";
 }
 
-// ==================== СОХРАНЕНИЕ И ЗАГРУЗКА ====================
+
 void saveData(const std::map<int, Pipe>& pipes, const std::map<int, KS>& stations) {
     std::string filename = getString("Enter filename for saving: ");
     std::ofstream out(filename);

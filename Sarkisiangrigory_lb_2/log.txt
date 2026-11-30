@@ -1,7 +1,2 @@
 Program started
-Loaded data from ris
-Added KS ID: 2, Name: novay
-Added KS ID: 3, Name: konoha
-Added Pipe ID: 3, Mark: RUUN
-Added Pipe ID: 4, Mark: R67N
-Saved data to sun
+Loaded data from sun
