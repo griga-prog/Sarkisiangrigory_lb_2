@@ -1,7 +1,7 @@
 #include "Utils.h"
 
 void logAction(const std::string& action) {
-    std::ofstream log("log.txt", std::ios::app); // Открываем в режиме добавления
+    std::ofstream log("log.txt", std::ios::app); 
     if (log.is_open()) {
         log << action << "\n";
     }

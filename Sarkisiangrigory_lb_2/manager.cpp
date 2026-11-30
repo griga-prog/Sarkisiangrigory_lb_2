@@ -37,7 +37,7 @@ void batchEditPipes(std::map<int, Pipe>& pipes) {
         return;
     }
 
-    // 1. Выбор фильтра
+    
     int filter = getNumber<int>("Filter: 1 - by name, 2 - by repair status: ");
     std::vector<int> foundIds;
 
@@ -63,11 +63,11 @@ void batchEditPipes(std::map<int, Pipe>& pipes) {
     std::cout << "Found " << foundIds.size() << " pipes:\n";
     for (int id : foundIds) pipes.at(id).print();
 
-    // 2. Выбор действия
+    
     int action = getNumber<int>("\nAction: 1 - Toggle Repair, 2 - Delete, 0 - Cancel: ");
     if (action == 0) return;
 
-    // 3. Пакетность: все или выбор
+    
     int mode = getNumber<int>("Apply to: 1 - All found, 2 - Specific IDs: ");
 
     std::vector<int> targetIds;
@@ -79,14 +79,13 @@ void batchEditPipes(std::map<int, Pipe>& pipes) {
         std::stringstream ss(idsStr);
         int id;
         while (ss >> id) {
-            // Проверяем, что этот ID был в результатах поиска
+        
             if (std::find(foundIds.begin(), foundIds.end(), id) != foundIds.end()) {
                 targetIds.push_back(id);
             }
         }
     }
 
-    // Применяем
     int count = 0;
     for (int id : targetIds) {
         if (action == 1) {

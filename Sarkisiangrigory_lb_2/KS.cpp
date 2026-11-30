@@ -49,3 +49,11 @@ bool KS::matchesName(const std::string& query) const {
 bool KS::matchesIdlePercent(double minPercent) const {
     return getIdlePercent() >= minPercent;
 }
+
+void KS::startWorkshop() {
+    if (factinwork < factories) factinwork++;
+}
+
+void KS::stopWorkshop() {
+    if (factinwork > 0) factinwork--;
+}

@@ -19,10 +19,11 @@ public:
     void save(std::ofstream& out) const;
     bool load(std::ifstream& in);
 
-    // Процент незадействованных цехов
     double getIdlePercent() const;
-
-    // Для поиска
     bool matchesName(const std::string& query) const;
     bool matchesIdlePercent(double minPercent) const;
+
+    // Новые методы для управления (понадобятся для пакетного редактирования)
+    void startWorkshop();
+    void stopWorkshop();
 };
