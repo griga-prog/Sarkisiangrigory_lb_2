@@ -1,8 +1,32 @@
 #include "Manager.h"
 #include "Utils.h"
 #include <iostream>
-#include <sstream>    
-#include <algorithm>  
+#include <sstream>
+#include <algorithm>
+
+// Вспомогательная функция для выбора: применить ко всем найденным или к конкретным?
+// Вынесена отдельно, чтобы не дублировать код для труб и КС.
+std::vector<int> selectTargets(const std::vector<int>& foundIds) {
+    std::vector<int> targetIds;
+    int mode = getNumber<int>("Apply to: 1 - All found, 2 - Specific IDs: ");
+
+    if (mode == 1) {
+        targetIds = foundIds;
+    }
+    else if (mode == 2) {
+        std::string idsStr = getString("Enter IDs separated by space (e.g. 1 3 5): ");
+        std::stringstream ss(idsStr);
+        int id;
+        while (ss >> id) {
+            // Проверяем, что этот ID был в результатах поиска
+            if (std::find(foundIds.begin(), foundIds.end(), id) != foundIds.end()) {
+                targetIds.push_back(id);
+            }
+        }
+    }
+    return targetIds;
+}
+
 void addPipe(std::map<int, Pipe>& pipes) {
     Pipe p;
     p.input();
@@ -31,13 +55,13 @@ void viewAll(const std::map<int, Pipe>& pipes, const std::map<int, KS>& stations
     for (const auto& pair : stations) pair.second.print();
 }
 
+// ==================== ПАКЕТНОЕ РЕДАКТИРОВАНИЕ ТРУБ ====================
 void batchEditPipes(std::map<int, Pipe>& pipes) {
     if (pipes.empty()) {
         std::cout << "No pipes to edit.\n";
         return;
     }
 
-    
     int filter = getNumber<int>("Filter: 1 - by name, 2 - by repair status: ");
     std::vector<int> foundIds;
 
@@ -56,35 +80,24 @@ void batchEditPipes(std::map<int, Pipe>& pipes) {
 
     if (foundIds.empty()) {
         std::cout << "Nothing found.\n";
-        logAction("Batch search: nothing found");
+        logAction("Batch search pipes: nothing found");
         return;
     }
 
     std::cout << "Found " << foundIds.size() << " pipes:\n";
     for (int id : foundIds) pipes.at(id).print();
 
-    
-    int action = getNumber<int>("\nAction: 1 - Toggle Repair, 2 - Delete, 0 - Cancel: ");
+    // ПРОВЕРКА ВВОДА ACTION
+    int action;
+    while (true) {
+        action = getNumber<int>("\nAction: 1 - Toggle Repair, 2 - Delete, 0 - Cancel: ");
+        if (action >= 0 && action <= 2) break;
+        std::cout << "Invalid action. Try again.\n";
+    }
+
     if (action == 0) return;
 
-    
-    int mode = getNumber<int>("Apply to: 1 - All found, 2 - Specific IDs: ");
-
-    std::vector<int> targetIds;
-    if (mode == 1) {
-        targetIds = foundIds;
-    }
-    else if (mode == 2) {
-        std::string idsStr = getString("Enter IDs separated by space (e.g. 1 3 5): ");
-        std::stringstream ss(idsStr);
-        int id;
-        while (ss >> id) {
-        
-            if (std::find(foundIds.begin(), foundIds.end(), id) != foundIds.end()) {
-                targetIds.push_back(id);
-            }
-        }
-    }
+    std::vector<int> targetIds = selectTargets(foundIds);
 
     int count = 0;
     for (int id : targetIds) {
@@ -102,6 +115,72 @@ void batchEditPipes(std::map<int, Pipe>& pipes) {
     std::cout << "Processed: " << count << " pipes.\n";
 }
 
+// ==================== ПАКЕТНОЕ РЕДАКТИРОВАНИЕ КС ====================
+void batchEditStations(std::map<int, KS>& stations) {
+    if (stations.empty()) {
+        std::cout << "No stations to edit.\n";
+        return;
+    }
+
+    int filter = getNumber<int>("Filter: 1 - by name, 2 - by idle percent: ");
+    std::vector<int> foundIds;
+
+    if (filter == 1) {
+        std::string query = getString("Enter name part: ");
+        for (const auto& pair : stations) {
+            if (pair.second.matchesName(query)) foundIds.push_back(pair.first);
+        }
+    }
+    else if (filter == 2) {
+        double minPercent = getNumber<double>("Enter min idle percent (0-100): ");
+        for (const auto& pair : stations) {
+            if (pair.second.matchesIdlePercent(minPercent)) foundIds.push_back(pair.first);
+        }
+    }
+
+    if (foundIds.empty()) {
+        std::cout << "Nothing found.\n";
+        logAction("Batch search KS: nothing found");
+        return;
+    }
+
+    std::cout << "Found " << foundIds.size() << " stations:\n";
+    for (int id : foundIds) stations.at(id).print();
+
+    // ПРОВЕРКА ВВОДА ACTION
+    int action;
+    while (true) {
+        action = getNumber<int>("\nAction: 1 - Start Workshop, 2 - Stop Workshop, 3 - Delete, 0 - Cancel: ");
+        if (action >= 0 && action <= 3) break;
+        std::cout << "Invalid action. Try again.\n";
+    }
+
+    if (action == 0) return;
+
+    std::vector<int> targetIds = selectTargets(foundIds);
+
+    int count = 0;
+    for (int id : targetIds) {
+        if (action == 1) {
+            stations.at(id).startWorkshop();
+            logAction("Batch edited KS ID: " + std::to_string(id) + " workshop started");
+            count++;
+        }
+        else if (action == 2) {
+            stations.at(id).stopWorkshop();
+            logAction("Batch edited KS ID: " + std::to_string(id) + " workshop stopped");
+            count++;
+        }
+        else if (action == 3) {
+            stations.erase(id);
+            logAction("Batch deleted KS ID: " + std::to_string(id));
+            count++;
+        }
+    }
+    std::cout << "Processed: " << count << " stations.\n";
+}
+
+// ==================== СОХРАНЕНИЕ И ЗАГРУЗКА ====================
 void saveData(const std::map<int, Pipe>& pipes, const std::map<int, KS>& stations) {
     std::string filename = getString("Enter filename for saving: ");
     std::ofstream out(filename);
