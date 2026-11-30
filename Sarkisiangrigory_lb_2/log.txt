@@ -1,2 +1,1 @@
 Program started
-Loaded data from sun

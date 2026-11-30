@@ -4,8 +4,7 @@
 #include <sstream>
 #include <algorithm>
 
-// Вспомогательная функция для выбора: применить ко всем найденным или к конкретным?
-// Вынесена отдельно, чтобы не дублировать код для труб и КС.
+// Общая функция выбора
 std::vector<int> selectTargets(const std::vector<int>& foundIds) {
     std::vector<int> targetIds;
     int mode = getNumber<int>("Apply to: 1 - All found, 2 - Specific IDs: ");
@@ -18,7 +17,6 @@ std::vector<int> selectTargets(const std::vector<int>& foundIds) {
         std::stringstream ss(idsStr);
         int id;
         while (ss >> id) {
-            // Проверяем, что этот ID был в результатах поиска
             if (std::find(foundIds.begin(), foundIds.end(), id) != foundIds.end()) {
                 targetIds.push_back(id);
             }
@@ -27,21 +25,21 @@ std::vector<int> selectTargets(const std::vector<int>& foundIds) {
     return targetIds;
 }
 
-void addPipe(std::map<int, Pipe>& pipes) {
+void addPipe(std::unordered_map<int, Pipe>& pipes) {
     Pipe p;
     p.input();
     pipes.emplace(p.id, p);
     std::cout << "Pipe added (ID " << p.id << ")\n";
 }
 
-void addKS(std::map<int, KS>& stations) {
+void addKS(std::unordered_map<int, KS>& stations) {
     KS k;
     k.input();
     stations.emplace(k.id, k);
     std::cout << "KS added (ID " << k.id << ")\n";
 }
 
-void viewAll(const std::map<int, Pipe>& pipes, const std::map<int, KS>& stations) {
+void viewAll(const std::unordered_map<int, Pipe>& pipes, const std::unordered_map<int, KS>& stations) {
     if (pipes.empty() && stations.empty()) {
         std::cout << "Nothing added yet.\n";
         return;
@@ -55,8 +53,7 @@ void viewAll(const std::map<int, Pipe>& pipes, const std::map<int, KS>& stations
     for (const auto& pair : stations) pair.second.print();
 }
 
-// ==================== ПАКЕТНОЕ РЕДАКТИРОВАНИЕ ТРУБ ====================
-void batchEditPipes(std::map<int, Pipe>& pipes) {
+void batchEditPipes(std::unordered_map<int, Pipe>& pipes) {
     if (pipes.empty()) {
         std::cout << "No pipes to edit.\n";
         return;
@@ -87,14 +84,12 @@ void batchEditPipes(std::map<int, Pipe>& pipes) {
     std::cout << "Found " << foundIds.size() << " pipes:\n";
     for (int id : foundIds) pipes.at(id).print();
 
-    // ПРОВЕРКА ВВОДА ACTION
     int action;
     while (true) {
         action = getNumber<int>("\nAction: 1 - Toggle Repair, 2 - Delete, 0 - Cancel: ");
         if (action >= 0 && action <= 2) break;
         std::cout << "Invalid action. Try again.\n";
     }
-
     if (action == 0) return;
 
     std::vector<int> targetIds = selectTargets(foundIds);
@@ -115,8 +110,7 @@ void batchEditPipes(std::map<int, Pipe>& pipes) {
     std::cout << "Processed: " << count << " pipes.\n";
 }
 
-
-void batchEditStations(std::map<int, KS>& stations) {
+void batchEditStations(std::unordered_map<int, KS>& stations) {
     if (stations.empty()) {
         std::cout << "No stations to edit.\n";
         return;
@@ -147,14 +141,12 @@ void batchEditStations(std::map<int, KS>& stations) {
     std::cout << "Found " << foundIds.size() << " stations:\n";
     for (int id : foundIds) stations.at(id).print();
 
-    // ПРОВЕРКА ВВОДА ACTION
     int action;
     while (true) {
         action = getNumber<int>("\nAction: 1 - Start Workshop, 2 - Stop Workshop, 3 - Delete, 0 - Cancel: ");
         if (action >= 0 && action <= 3) break;
         std::cout << "Invalid action. Try again.\n";
     }
-
     if (action == 0) return;
 
     std::vector<int> targetIds = selectTargets(foundIds);
@@ -180,8 +172,7 @@ void batchEditStations(std::map<int, KS>& stations) {
     std::cout << "Processed: " << count << " stations.\n";
 }
 
-
-void saveData(const std::map<int, Pipe>& pipes, const std::map<int, KS>& stations) {
+void saveData(const std::unordered_map<int, Pipe>& pipes, const std::unordered_map<int, KS>& stations) {
     std::string filename = getString("Enter filename for saving: ");
     std::ofstream out(filename);
 
@@ -200,7 +191,7 @@ void saveData(const std::map<int, Pipe>& pipes, const std::map<int, KS>& station
     logAction("Saved data to " + filename);
 }
 
-void loadData(std::map<int, Pipe>& pipes, std::map<int, KS>& stations) {
+void loadData(std::unordered_map<int, Pipe>& pipes, std::unordered_map<int, KS>& stations) {
     std::string filename = getString("Enter filename for loading: ");
     std::ifstream in(filename);
 

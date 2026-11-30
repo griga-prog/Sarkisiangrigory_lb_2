@@ -1,36 +1,36 @@
 ﻿#include <iostream>
-#include <map>
+#include <unordered_map> // <-- Заменили
 #include "Pipe.h"
 #include "KS.h"
 #include "Manager.h"
 #include "Utils.h"
 
-// 1. Задаем тип: указатель на функцию, которая принимает 2 словаря и ничего не возвращает
-typedef void (*MenuAction)(std::map<int, Pipe>&, std::map<int, KS>&);
+// Обрати внимание: тут тоже unordered_map
+typedef void (*MenuAction)(std::unordered_map<int, Pipe>&, std::unordered_map<int, KS>&);
 
-// 2. Функции-обертки (чтобы подогнать все под один тип MenuAction)
-void doAddPipe(std::map<int, Pipe>& pipes, std::map<int, KS>&) { addPipe(pipes); }
-void doAddKS(std::map<int, Pipe>&, std::map<int, KS>& stations) { addKS(stations); }
-void doBatchPipes(std::map<int, Pipe>& pipes, std::map<int, KS>&) { batchEditPipes(pipes); }
-void doBatchStations(std::map<int, Pipe>&, std::map<int, KS>& stations) { batchEditStations(stations); }
+void doAddPipe(std::unordered_map<int, Pipe>& pipes, std::unordered_map<int, KS>&) { addPipe(pipes); }
+void doAddKS(std::unordered_map<int, Pipe>&, std::unordered_map<int, KS>& stations) { addKS(stations); }
+void doViewAll(std::unordered_map<int, Pipe>& pipes, std::unordered_map<int, KS>& stations) { viewAll(pipes, stations); }
+void doBatchPipes(std::unordered_map<int, Pipe>& pipes, std::unordered_map<int, KS>&) { batchEditPipes(pipes); }
+void doBatchStations(std::unordered_map<int, Pipe>&, std::unordered_map<int, KS>& stations) { batchEditStations(stations); }
+void doSaveData(std::unordered_map<int, Pipe>& pipes, std::unordered_map<int, KS>& stations) { saveData(pipes, stations); }
 
 int main() {
     std::ofstream clearLog("log.txt");
     clearLog.close();
     logAction("Program started");
 
-    std::map<int, Pipe> pipes;
-    std::map<int, KS> stations;
+    std::unordered_map<int, Pipe> pipes;
+    std::unordered_map<int, KS> stations;
 
-    // 3. Создаем меню: ключ (номер) -> значение (указатель на функцию)
-    std::map<int, MenuAction> menu = {
+    std::unordered_map<int, MenuAction> menu = {
         { 1, doAddPipe },
         { 2, doAddKS },
-        { 3, viewAll },
+        { 3, doViewAll },
         { 4, doBatchPipes },
         { 5, doBatchStations },
-        { 6, saveData },
-        { 7, loadData }
+        { 6, doSaveData },
+        { 7, loadData } // loadData подходит по сигнатуре
     };
 
     int flag = 1;
@@ -47,9 +47,7 @@ int main() {
             break;
         }
 
-        // 4. Если такой пункт есть в меню - вызываем функцию через указатель!
         if (menu.find(flag) != menu.end()) {
-            // menu[flag] — это функция. Добавляем (pipes, stations), чтобы её вызвать
             menu[flag](pipes, stations);
         }
         else {

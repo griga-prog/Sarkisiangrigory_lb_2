@@ -33,7 +33,7 @@ bool Pipe::load(std::ifstream& in) {
     if (!(in >> sig)) return false;
     in.ignore();
 
-    if (id >= nextId) nextId = id + 1; // Обновляем счетчик, чтобы новые ID не совпали
+    if (id >= nextId) nextId = id + 1; 
     return true;
 }
 
